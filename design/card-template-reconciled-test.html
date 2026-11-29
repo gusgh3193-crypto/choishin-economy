@@ -17,7 +17,25 @@
      실제 브라우저 렌더링/높이 측정(clientHeight, PASS/FAIL 판정)은 디자인팀이 수행하지
      않았다 — 2026-11-17에 개발팀이 Playwright로 헤드리스 렌더링을 측정해 재검증을
      완료했고, 마스터가 스크린샷을 직접 열어 결과를 재확인했다(1:1·4:5 모두
-     clientHeight=scrollHeight, 오버플로 없음. 상세: daily-logs/2026-11-17.md 참고). -->
+     clientHeight=scrollHeight, 오버플로 없음. 상세: daily-logs/2026-11-17.md 참고).
+
+     ★ 2026-11-29 변경 — .ratio-1-1 카드만 문구를 교체함 (.ratio-4-5 카드는 위 문구를 그대로
+     유지, 전혀 손대지 않음). 배경: 2026-11-28에 마스터가 모바일 375px 뷰포트(카드폭 약
+     336px)로 재측정한 결과, 위 2026-10-13/14 재조정 기준 문구를 그대로 쓴 .ratio-1-1이
+     408px(목표 336px, 72px/21% 초과)로 FAIL했다(데스크톱 1280px에서는 438px로 여전히
+     PASS). 모바일 안전 글자 수로 줄인 임시안(title20/summary34/points18→14자×2개/
+     disclaimer14, 미커밋 스크래치 테스트)으로도 396px(60px/18% 초과)로 **여전히 FAIL**했다.
+     오늘 디자인팀이 .ratio-1-1 카드에 한해 (1) .card-points 불릿을 2개→1개로 구조적으로
+     줄이고 (2) title/summary/disclaimer 글자 수를 2026-11-28 제안보다 더 줄이는 추가
+     안전마진을 적용했다. 계산 근거와 "확정 아님(미검증)" 표시는
+     design/card-template-guide.md "구조 변경 (2026-11-29)" 섹션 참고. 데스크톱/.ratio-4-5는
+     이미 PASS였으므로 깨뜨리지 않기 위해 그대로 보존했다. -->
+     <!-- .ratio-1-1 카드의 새 문구(공백·문장부호 포함, 직접 센 글자 수):
+       - .card-eyebrow: "재테크 기초 지식 모음" = 12자 (변경 없음)
+       - .card-title:   "금리 인상기 가계부채 관리 체크법" = 18자 (기존 24자 → 18자)
+       - .card-summary: "금리가 오르면 대출과 저축 이자가 바뀌니 확인해보세요." = 30자 (기존 40자 → 30자)
+       - .card-points: 불릿 1개(기존 2개), "금리 비교해 가입하세요" = 12자 (기존 18자×2개 → 12자×1개)
+       - .card-disclaimer: "투자 책임은 본인 부담" = 12자 (기존 18자 → 12자, CLAUDE.md 면책 취지 유지) -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -161,7 +179,10 @@
   픽스처입니다. design/card-template-guide.md의 "재조정된 권장 최대 글자 수" 표
   (eyebrow 12자/title 24자/summary 40자/points 18자×2개/disclaimer 18자) 상한선을
   정확히 채운 더미 문구이며, 실제 경제 정보는 담고 있지 않습니다. 정방형(1:1)과 4:5 두
-  가지 비율을 함께 보여줍니다.
+  가지 비율을 함께 보여줍니다. <strong>2026-11-29 추가</strong>: 모바일 375px 뷰포트에서
+  정방형(1:1) 카드만 재조정 기준 문구로도 오버플로(FAIL)가 확인되어, 1:1 카드만 더 줄인
+  문구(불릿 2→1개 포함)로 교체했다 — 4:5 카드는 그대로다. 자세한 내용은
+  design/card-template-guide.md "구조 변경 (2026-11-29)" 섹션 참고(측정 미확정).
 </p>
 
 <div class="card-gallery">
@@ -170,20 +191,21 @@
     <div class="card ratio-1-1">
       <div>
         <p class="card-eyebrow">재테크 기초 지식 모음</p>
-        <p class="card-title">금리 인상기 가계부채 관리 체크리스트 총정리</p>
-        <p class="card-summary">금리가 오르면 가계 대출 이자와 저축 이자도 함께 바뀌니 확인해 두세요.</p>
+        <p class="card-title">금리 인상기 가계부채 관리 체크법</p>
+        <p class="card-summary">금리가 오르면 대출과 저축 이자가 바뀌니 확인해보세요.</p>
         <ul class="card-points">
-          <li>예금 적금 금리 비교해 가입하세요</li>
-          <li>고정금리 변동금리 차이 알아두세요</li>
+          <li>금리 비교해 가입하세요</li>
         </ul>
-        <p class="card-disclaimer">투자판단 책임은 본인에게 있습니다</p>
+        <p class="card-disclaimer">투자 책임은 본인 부담</p>
       </div>
       <div class="card-footer">
         <span>[최신경제 워드마크/로고 자리]</span>
         <span>[1/5]</span>
       </div>
     </div>
-    <p class="card-slot-label">정방형(1:1) — 실제 내보내기 기준 1080×1080px</p>
+    <p class="card-slot-label">정방형(1:1) — 실제 내보내기 기준 1080×1080px (2026-11-29: 모바일 375px
+      오버플로 대응, 불릿 2→1개 + 글자 수 추가 축소 — design/card-template-guide.md "구조 변경
+      (2026-11-29)" 참고, 측정 미확정)</p>
   </div>
 
   <div class="card-slot">
