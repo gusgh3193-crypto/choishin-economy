@@ -80,6 +80,26 @@
     flex-direction: column;
     align-items: center;
     gap: 12px;
+    /* 2026-11-30 추가: max-width를 .card와 동일한 min(90vw, 440px)로 고정한다.
+       근본 원인: .card-slot은 width가 명시되지 않은 column flex 컨테이너라
+       fit-content(shrink-to-fit)로 폭이 정해지는데, 형제 요소인
+       .card-slot-label의 긴 설명 문구(줄바꿈 제약이 없는 텍스트)가
+       .card-slot의 "선호 폭(max-content width)"을 끌어올려 데스크톱에서
+       .card-slot이 1100px(.card-gallery의 max-width)까지 늘어나 버렸다.
+       .card는 padding: 6%(퍼센트 단위)를 쓰는데, 퍼센트 패딩은 .card
+       "자신"의 폭이 아니라 "포함 블록"인 .card-slot의 폭을 기준으로
+       계산된다. 그 결과 .card-slot-label 문구가 길어진 2026-11-29 수정
+       이후 패딩이 6%×440px(26.4px)이 아니라 6%×1100px(66px)로 약 2.5배
+       커져 콘텐츠 폭이 급격히 줄고, 그만큼 줄바꿈이 늘어나 .card의 높이가
+       aspect-ratio가 요구하는 438px보다 커졌다(438px→467px, 콘텐츠를
+       줄였는데도 늘어난 역설의 원인). .card-slot에 .card와 동일한
+       max-width를 줘서 shrink-to-fit 상한을 .card 폭에 묶으면, 퍼센트
+       패딩이 다시 .card 자신의 폭(최대 440px) 기준으로 계산되어 정상화된다.
+       .card-slot-label 문구 자체는 이 제약 아래에서 여러 줄로 자연스럽게
+       줄바꿈되며(.card-slot은 column flex라 높이는 auto로 늘어나므로
+       추가 오버플로가 생기지 않는다), .ratio-4-5 카드/CSS와 site.css는
+       전혀 건드리지 않았다. */
+    max-width: min(90vw, 440px);
   }
 
   .card-slot-label {
@@ -159,6 +179,38 @@
     font-size: 1rem;
     line-height: 1.5;
     margin: 0 0 16px;
+  }
+
+  /* 2026-11-30 추가 — .ratio-1-1 전용 세로 여백 축소 (⚠️ .ratio-4-5는 건드리지 않음).
+     위 .card-slot max-width 수정으로 데스크톱 467px→438px(PASS) 회귀는 해결했지만,
+     모바일 375px(카드 폭 336px)에서는 2026-11-29에 줄인 문구로도 title/summary가
+     여전히 각 2줄로 줄바꿈되어(폭이 좁아 1줄에 안 들어감) 콘텐츠 자체의 높이가
+     aspect-ratio 1:1이 요구하는 336px보다 크다 — 이는 라벨 폭 버그가 아니라
+     "min-height:auto인 flex item의 콘텐츠 기반 최소 크기가 aspect-ratio가
+     지정한 높이를 덮어쓰는" 것이 근본 원인이다(문구 글자 수는 이미 디자인팀이
+     11-29에 최대한 줄인 상태라 추가 문구 축소는 범위 밖으로 보고, 대신 각 블록 사이
+     세로 마진/패딩만 구조적으로 줄였다). 아래는 .ratio-1-1에만 적용되도록
+     `.card.ratio-1-1 .card-xxx` 형태로 스코프를 좁혀, .ratio-4-5의 548px(데스크톱)/
+     420px(모바일) PASS는 그대로 유지된다(실측으로 확인). */
+  .card.ratio-1-1 .card-eyebrow {
+    margin-bottom: 4px;
+  }
+
+  .card.ratio-1-1 .card-title {
+    margin-bottom: 8px;
+  }
+
+  .card.ratio-1-1 .card-summary {
+    margin-bottom: 8px;
+  }
+
+  .card.ratio-1-1 .card-points {
+    margin-bottom: 8px;
+  }
+
+  .card.ratio-1-1 .card-disclaimer {
+    padding: 6px 12px;
+    margin-bottom: 8px;
   }
 
   .card-footer {
