@@ -11,8 +11,10 @@
 #   설계지만, category: "" 또는 category: "   "처럼 필드는 존재하되 값이 비어
 #   있거나 공백뿐이면 generate_jsonld.sh의 "-n" 검사(공백 문자열도 비어있지
 #   않은 것으로 판단)를 통과해 공백만 있는 articleSection이 그대로 생성되어버리는
-#   공백이 있었다(2026-10-28 조사 확인, 커밋 4628ad2로 validate_posts.sh에
-#   검사 로직만 추가됨). 이 테스트는 scripts/test_required_date_field.sh,
+#   공백이 있었다(2026-10-28 조사 확인; 이 저장소 git 기록상 validate_posts.sh에
+#   해당 검사 로직이 포함된 것은 커밋 26ea819이며, 이 커밋은 validate_posts.sh
+#   파일 자체를 새로 추가하면서 로직도 함께 들여온 것이다 — 실제 git 커밋
+#   일시는 2026-11-16이다). 이 테스트는 scripts/test_required_date_field.sh,
 #   scripts/test_img_alt_required.sh와 같은 "자동 실행 → PASS/FAIL 출력 →
 #   exit code" 패턴을 그대로 따른다.
 #
