@@ -96,7 +96,8 @@
 #      실제로 동작하는지 검증한다. category 필드 자체가 없는 경우(선택적 필드라
 #      허용)와 정상 값이 있는 경우는 PASS되는지까지 함께 검증한다(posts/의
 #      실제 파일은 건드리지 않고 임시 디렉터리에서 검증한다, 2026-10-28
-#      커밋 4628ad2로 validate_posts.sh에 추가된 검사의 회귀 테스트 공백을
+#      조사 확인되고 이 저장소 git 기록상 커밋 26ea819(실제 커밋일시
+#      2026-11-16)로 validate_posts.sh에 포함된 검사의 회귀 테스트 공백을
 #      메우기 위해 2026-10-29 마스터 지시로 추가).
 #  19) 면책 문구 필수 검출 회귀 테스트 - scripts/test_disclaimer_required.sh를
 #      실행해, validate_posts.sh의 "4) 면책 문구 검사"(본문에 이탤릭(*...*)
@@ -250,7 +251,7 @@
 #      검증한다).
 #  31) keywords 콤마-문자열 분기 회귀 테스트 - scripts/test_keywords_comma_separated.sh를
 #      실행해, generate_jsonld.sh의 keywords 분기 중 keywords가 YAML 배열이
-#      아니라 콤마로 구분된 문자열로 주어지는 경우를 처리하는 분기(195~214행)가
+#      아니라 콤마로 구분된 문자열로 주어지는 경우를 처리하는 분기(195~211행)가
 #      실제로 동작하는지 검증한다. 30)에서 메운 dateModified/updated 분기와
 #      함께 2026-11-08 test_missing_frontmatter.sh 조사 과정에서 전용 회귀
 #      테스트가 약한 후보로 남겨진 4가지(author Person/Organization 분기,
