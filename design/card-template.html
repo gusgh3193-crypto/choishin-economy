@@ -15,8 +15,22 @@
 <link rel="stylesheet" href="site.css">
 <style>
   /* site.css의 색상 변수(--color-bg, --color-text, --color-heading, --color-link,
-     --color-warning-bg, --color-warning-text)를 그대로 재사용한다. 새 색상 변수는
-     추가하지 않았다. */
+     --color-warning-bg, --color-warning-text)를 그대로 재사용한다. */
+
+  /* 2026-12-04 디자인팀 점검: 아래 두 테두리(.card 바깥 테두리, .card-footer
+     border-top)에 쓰는 #DDDDDD는 site.css 133행 `th, td { border: 1px solid
+     #DDDDDD; }`와 실제로 같은 값임을 대조 확인했다(design/style-guide.md
+     347·384행, design/card-template-guide.md 696~698행에 기존 확인 기록 있음).
+     공식 9개 색상 변수(design/color-palette.md 1번 표)에는 포함되지 않지만,
+     site.css와 의도적으로 동일한 중립 테두리색이므로 리터럴 중복을 없애기 위해
+     변수로 승격해 이 파일 안에서만 선언한다. site.css의 공식 :root 9개 변수
+     블록(3~13행)과 그 블록을 인용하는 다른 문서들의 줄 번호 드리프트를 만들지
+     않기 위해 site.css 자체는 건드리지 않았다 — 값은 #DDDDDD로 동일하게
+     유지하고(시각적 변화 없음), 공식 승격 여부는 design/color-palette.md의
+     제안 섹션에서 별도로 다룬다. */
+  :root {
+    --color-border: #DDDDDD;
+  }
 
   body {
     /* site.css의 body 기본값(폰트, line-height 등)은 그대로 두고, 이 미리보기
@@ -76,7 +90,7 @@
     justify-content: space-between;
     padding: 6%;
     box-sizing: border-box;
-    border: 1px solid #DDDDDD; /* site.css의 표 테두리와 동일한 중립 그레이, 카드 바깥 경계만 구분 */
+    border: 1px solid var(--color-border); /* site.css 133행 표 테두리와 동일한 중립 그레이(#DDDDDD), 카드 바깥 경계만 구분 */
   }
 
   .card.ratio-1-1 {
@@ -145,7 +159,7 @@
     color: var(--color-text);
     font-size: 1rem; /* 2026-10-08 폰트 크기 재점검: 0.8rem(12.8px) → 1rem(16px). 근거는
        card-template-guide.md "카드뉴스 폰트 크기 재점검" 섹션 참고. */
-    border-top: 1px solid #DDDDDD;
+    border-top: 1px solid var(--color-border); /* site.css 133행 표 테두리와 동일한 중립 그레이(#DDDDDD) */
     padding-top: 10px;
   }
 </style>

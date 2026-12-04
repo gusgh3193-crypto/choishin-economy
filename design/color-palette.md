@@ -293,3 +293,46 @@ CS팀이 `cs/` 문서들에 해온 "문서 자체 점검" 방식을 디자인팀
 대상 문서(`design/style-guide.md`, `design/site.css`, `scripts/test_color_palette.sh`,
 `design/card-template-guide.md`)는 대조용으로만 Read/Grep했고, 이번에도 수정하지 않았다(지시
 사항에 따름) — 수정은 이 문서(`color-palette.md`) 한 곳, 서두 1개 지점뿐이다.
+
+---
+
+## 제안: 테두리 색상 변수 `--color-border` (2026-12-04, 미반영)
+
+마스터 지시로 `design/card-template.html`의 하드코딩된 `#DDDDDD` 2곳(카드 바깥 테두리,
+`.card-footer` border-top)이 공식 팔레트(위 1번 표 9개 행)에 없는 "문서화되지 않은" 색인지
+점검했다.
+
+1. **`design/site.css` 실제 대조**: `site.css` 133행 `th, td { border: 1px solid #DDDDDD; }`를
+   직접 Read로 확인했다. `card-template.html` 주석("site.css의 표 테두리와 동일한 중립
+   그레이")은 **정확했다** — `#DDDDDD`는 실제로 `site.css`의 표 테두리 색과 똑같은 값이다.
+   다만 `site.css` 자신도 이 값을 9개 공식 변수 중 어디에도 담지 않고 133행에 직접 리터럴로
+   썼다는 점을 함께 확인했다(즉 "문서화되지 않음"은 `card-template.html`만의 문제가 아니라
+   `site.css` 쪽에서 먼저 시작된 문제다). `design/style-guide.md` 347·384행과
+   `design/card-template-guide.md` 696~698행에도 같은 대조 결과(일치, 이상 없음)가 이미
+   기록돼 있어 이번 확인과 일치한다.
+2. **판단: (B) — 변수로 승격**. `site.css`·`card-template.html` 두 파일에서 같은 의도(표/카드의
+   중립 구분선)로 같은 값을 반복 사용하고 있으므로, 색상 일관성을 위해 이름 있는 변수로
+   승격하는 쪽을 택했다. 새 변수를 아래처럼 제안한다.
+
+   ```css
+   --color-border: #DDDDDD;
+   ```
+
+3. **반영 범위(최소 범위 원칙)**: `design/site.css`의 기존 9개 공식 변수 `:root` 블록(3~13행)은
+   건드리지 않았다. 이 문서(`color-palette.md`)와 `design/style-guide.md`를 포함해 다른 여러
+   문서가 "site.css 3~13행 = 9개 변수"를 정확한 줄 번호로 반복 인용하고 있어, 여기에 10번째
+   변수를 끼워 넣으면 그 아래 모든 줄(50, 65, 133, 156, 172, 197, 207행 등)이 한 줄씩 밀려
+   다수 문서의 줄 번호 인용이 깨진다. 대신 `design/card-template.html`의 `<style>` 블록 안에
+   로컬 `:root { --color-border: #DDDDDD; }`를 선언하고, 두 테두리 선언을
+   `var(--color-border)`로 바꿔 리터럴 중복만 없앴다(렌더링 색상은 `#DDDDDD`로 동일, 시각적
+   변화 없음). `site.css` 133행 자체는 이번 지시 범위에서 **수정하지 않았다** — 공식 변수로
+   완전히 승격(= `site.css`의 9개 변수 블록에 추가)할지는 개발팀과 함께 줄 번호 drift 영향을
+   검토한 뒤 별도로 결정해야 한다.
+4. **접근성 확인**: `--color-border`(`#DDDDDD`)는 텍스트 색이 아니라 테두리(border)에만 쓰이므로
+   WCAG 명도 대비(4.5:1 등) 기준의 적용 대상이 아니다. 실제로 `design/style-guide.md` 347행도
+   같은 이유로 "`#DDDDDD`는 표 테두리 색으로만 쓰였고 텍스트 색이 아니다"라고 확인한 바 있다.
+   **문제 없음.**
+5. **범위 밖(건드리지 않음)**: `design/mockup-2026-09-13-interest-rate-impact.html`은 `site.css`만
+   참조해 하드코딩 색이 없음을 확인했다(마스터가 이미 확인한 사실과 일치). `design/card-template
+   -overflow-test.html`·`design/card-template-reconciled-test.html`에도 동일한 `#DDDDDD` 2곳이
+   있음을 Grep으로 확인했으나, 지시에 따라 이번에는 수정하지 않았다(마스터 재지시 대기).
