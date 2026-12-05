@@ -693,10 +693,12 @@ aspect-ratio가 1080px 폭 고정에서도 4:5=1350px 높이로 정확히 변환
 `color-palette.md`와 100% 일치함을 확인했으므로, 변수 참조 체인 전체가 `color-palette.md`와
 일치한다. **불일치 0건.**
 
-별도 리터럴 색상 2곳(`border: 1px solid #DDDDDD;`, 79·148행)은 텍스트 색이 아니라 테두리
-색이므로 대비(contrast) 기준 대상이 아니며, `site.css` 133행 `th, td { border: 1px solid
-#DDDDDD; }`과 동일한 값을 재사용한다는 주석(79행)이 실제 `site.css` 값과 일치함을 확인했다.
-**불일치 0건.**
+별도 변수 참조 2곳(`border: 1px solid var(--color-border);`, 93행 / `border-top: 1px solid
+var(--color-border);`, 162행)은 텍스트 색이 아니라 테두리 색이므로 대비(contrast) 기준
+대상이 아니며, 두 곳 모두 `site.css` 133행 `th, td { border: 1px solid #DDDDDD; }`과 동일한
+값(`#DDDDDD`)을 로컬 `--color-border` 변수(`card-template.html` 32행)로 선언해 재사용한다는
+주석이 실제 `site.css` 값과 일치함을 확인했다(2026-12-04 디자인팀이 하드코딩 리터럴을
+변수 참조로 승격, 렌더링 색상 변경 없음). **불일치 0건.**
 
 ### 2. 명도 대비 — `color-palette.md` 2-2번 ↔ 실제 전경/배경 조합
 

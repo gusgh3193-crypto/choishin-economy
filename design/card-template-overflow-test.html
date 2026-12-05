@@ -19,6 +19,16 @@
      --color-warning-bg, --color-warning-text)를 그대로 재사용한다. 새 색상 변수는
      추가하지 않았다. */
 
+  /* 2026-12-05 디자인팀 점검: design/card-template.html에 2026-12-04 적용한 것과 동일한
+     방식으로, 아래 두 테두리(.card 바깥 테두리, .card-footer border-top)에 쓰는 하드코딩
+     #DDDDDD 리터럴을 이 파일 안에서만 쓰는 로컬 --color-border 변수로 승격한다(site.css
+     133행 `th, td { border: 1px solid #DDDDDD; }`와 동일한 값). 값은 #DDDDDD로 동일하게
+     유지하므로 렌더링되는 색상 변화는 없다. site.css의 공식 :root 9개 변수 블록은
+     건드리지 않았다. */
+  :root {
+    --color-border: #DDDDDD;
+  }
+
   body {
     /* site.css의 body 기본값(폰트, line-height 등)은 그대로 두고, 이 미리보기
      페이지에서는 카드를 가운데 정렬해서 보여주기 위한 레이아웃만 추가한다. */
@@ -77,7 +87,7 @@
     justify-content: space-between;
     padding: 6%;
     box-sizing: border-box;
-    border: 1px solid #DDDDDD; /* site.css의 표 테두리와 동일한 중립 그레이, 카드 바깥 경계만 구분 */
+    border: 1px solid var(--color-border); /* site.css 133행 표 테두리와 동일한 중립 그레이(#DDDDDD), 카드 바깥 경계만 구분 */
   }
 
   .card.ratio-1-1 {
@@ -146,7 +156,7 @@
     color: var(--color-text);
     font-size: 1rem; /* 2026-10-08 폰트 크기 재점검: 0.8rem(12.8px) → 1rem(16px). 근거는
        card-template-guide.md "카드뉴스 폰트 크기 재점검" 섹션 참고. */
-    border-top: 1px solid #DDDDDD;
+    border-top: 1px solid var(--color-border); /* site.css 133행 표 테두리와 동일한 중립 그레이(#DDDDDD) */
     padding-top: 10px;
   }
 </style>
