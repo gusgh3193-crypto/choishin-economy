@@ -210,3 +210,5 @@ PQ2 처리 방향이 아직 `pending-decisions.md`에 올라가 있지 않았음
 안전하게 부분 수정할 수 있는 수단이 확보되면 그때 13번 섹션(1350번째 줄 부근)에 정정 메모를
 추가하는 것을 다음 기회로 남긴다. 이 메모 추가로 `cs/inquiry-log.md`, `cs/pending-decisions.md`,
 `cs/faq.md`, `cs/response-templates.md`는 전혀 수정하지 않았다(읽기만 함).
+
+2026-12-05: 정정 문구를 확정해 개발팀에 Edit 반영을 요청함(아래 old_str/new_str 참고, 아직 inquiry-log.md에는 반영 전).
