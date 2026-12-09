@@ -532,7 +532,7 @@ Read했고 전혀 수정하지 않았다. 이 점검 섹션 추가와 2026-11-24
 
 ---
 
-## 문서 자체 점검 (2026-12-12, CS팀)
+## 문서 자체 점검 (2026-12-09, CS팀)
 
 > 아래는 방문자 질문이 아니라, 마스터 지시에 따라 CS팀이 `cs/faq.md`가 `cs/
 > response-templates.md`·`cs/inquiry-log.md`·`cs/escalation-checklist.md`·`cs/
