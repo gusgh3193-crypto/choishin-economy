@@ -116,6 +116,15 @@ split_keywords_items() {
 
 file_count=0
 
+# 같은 슬러그(파일명의 YYYY-MM-DD-슬러그.md 중 슬러그 부분)를 가진 글이
+# 2개 이상이면 output_file="${JSONLD_DIR}/${slug}.json"이 충돌해 나중 글이
+# 먼저 쓴 글의 JSON-LD를 조용히 덮어쓴다. generate_sitemap.sh와 동일하게
+# 처음 만난 슬러그만 사용하고 이후 중복은 건너뛰며 stderr에 경고한다
+# (두 스크립트의 동작을 일관되게 유지하고, 실행할 때마다 glob 순서 등에
+# 따라 어느 파일의 내용이 남는지 달라지는 걸 막기 위해 "경고만" 하는 대신
+# "덮어쓰기 금지 + 경고"를 선택했다, 2026-12-12).
+declare -A seen_slug_files
+
 for filepath in "${post_files[@]}"; do
   filename="$(basename "${filepath}")"
 
@@ -127,6 +136,12 @@ for filepath in "${post_files[@]}"; do
     echo "경고: '${filename}' 파일명이 YYYY-MM-DD-슬러그.md 형식이 아니라 건너뜁니다." >&2
     continue
   fi
+
+  if [ -n "${seen_slug_files[${slug}]+x}" ]; then
+    echo "경고: 슬러그 '${slug}'가 '${seen_slug_files[${slug}]}'와 '${filename}'에서 중복됩니다. '${filename}'의 JSON-LD 생성은 건너뜁니다(기존 파일 덮어쓰기 방지)." >&2
+    continue
+  fi
+  seen_slug_files["${slug}"]="${filename}"
 
   # frontmatter(--- ~ ---) 블록만 추출
   frontmatter="$(awk 'NR==1{next} /^---[[:space:]]*$/{exit} {print}' "${filepath}")"

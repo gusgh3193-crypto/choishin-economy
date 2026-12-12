@@ -309,8 +309,11 @@
 # 않는다. 33번째 검증 단계는 신규 작성한 scripts/test_jsonld_valid_schema.sh를
 # 그대로 호출만 한다.
 #
-# 한 단계가 실패(exit 1)해도 나머지 단계는 계속 진행한다. 다만 하나라도 실패한
-# 단계가 있으면 이 스크립트도 최종적으로 exit 1로 끝난다.
+# 1단계(validate_posts.sh)가 실패하면 그 뒤의 글 내용 자체가 문제인 상태이므로
+# 2~33단계를 실행하지 않고 즉시 중단한다(exit 1). 1단계가 성공한 뒤에는, 그
+# 이후 단계 중 하나가 실패(exit 1)해도 나머지 단계는 계속 진행한다. 다만
+# 하나라도 실패한 단계가 있으면 이 스크립트도 최종적으로 exit 1로 끝난다
+# (2026-12-12 마스터 지시로 1단계 실패 시 조기 중단 로직 추가).
 #
 # 사용법:
 #   bash scripts/daily_check.sh
@@ -358,6 +361,15 @@ echo "[1/33] 글 규칙 검증을 실행합니다: validate_posts.sh"
 echo "=========================================="
 bash "${VALIDATE_SCRIPT}"
 validate_status=$?
+
+if [ ${validate_status} -ne 0 ]; then
+  echo ""
+  echo "=========================================="
+  echo "전체 결과: 1단계(validate_posts.sh)가 실패해 이후 2~33단계를 실행하지 않고 즉시 중단합니다."
+  echo "=========================================="
+  echo "1) 글 규칙 검증 (validate_posts.sh) : $(if [ ${validate_status} -eq 0 ]; then echo 성공; else echo "실패 (exit ${validate_status})"; fi)"
+  exit 1
+fi
 
 echo ""
 echo "=========================================="
