@@ -1,0 +1,146 @@
+<!-- 이 파일은 배포용이 아니라 og:image(오픈그래프)/트위터 카드 기술 시안입니다.
+     실제 발행/배포하지 않습니다.
+     용도: posts/2026-09-13-interest-rate-impact.md를 SNS·메신저(카카오톡, 트위터/X 등)에
+     링크로 공유했을 때 노출되는 미리보기 카드 이미지가 design/mockup-2026-09-13-interest-rate-impact.html
+     <head>에 전혀 없어, 그 틈을 메우기 위해 디자인팀이 준비하는 시안이다.
+     design/card-template.html(마케팅팀 SNS 카드뉴스 시안)과는 용도가 다르다 — card-template.html은
+     SNS에 올리는 홍보용 카드뉴스 "게시물" 시안이고, 이 파일은 링크 공유 시 플랫폼이 자동으로
+     보여주는 og:image 썸네일 "기술적 SEO 요소"의 시안이다. 표준 OG 이미지 비율인 1200x630px
+     고정 크기로 제작했다.
+     이 HTML 자체를 og:image로 직접 쓸 수는 없다 — 실제로 <head>에 연결하려면 다음 단계가
+     더 필요하다: (1) 개발팀이 이 1200x630 화면을 스크린샷/렌더링해 실제 이미지 파일(PNG 등)로
+     변환하고, (2) 실제 배포 도메인이 정해진 뒤 그 이미지 파일의 절대 경로(URL)를
+     <meta property="og:image" content="https://[배포도메인]/...">, <meta name="twitter:image" ...>
+     형태로 design/mockup-2026-09-13-interest-rate-impact.html <head>에 연결해야 한다.
+     색상/폰트는 design/site.css의 기존 CSS 변수(3~13행)와 design/style-guide.md 톤을 그대로
+     재사용했고, 새로운 색상을 추가하지 않았다.
+     제목/설명 문구는 지어내지 않고 posts/2026-09-13-interest-rate-impact.md 프런트매터의
+     title(2행)·meta_description(3행) 값을 그대로 옮겼다.
+     주의(디자인팀 자체 한계): 이 작업을 수행한 디자인팀에는 Bash/Playwright 등 실제 브라우저
+     렌더링·캡처 도구가 없어, 1200x630 안에서 아래 텍스트가 실제로 잘리거나 넘치지 않는지
+     픽셀 단위로 측정해 검증하지 못했다. 폰트 크기·여백은 글자 수를 세어 추정한 값이므로,
+     개발팀이 실제 브라우저(또는 스크린샷 도구)로 렌더링한 뒤 줄바꿈/여백을 재검토할 것을
+     권장한다. -->
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>[og:image 시안 — 배포용 아님] 금리 인상이 우리 생활에 미치는 영향 5가지</title>
+<link rel="stylesheet" href="site.css">
+<style>
+  /* site.css의 색상 변수(--color-bg, --color-text, --color-heading, --color-link,
+     --color-warning-bg, --color-warning-text)를 그대로 재사용한다. 새 색상 추가 없음. */
+
+  body {
+    /* site.css의 body 기본값(폰트, line-height 등)은 그대로 두고, 이 미리보기 페이지에서는
+       1200x630 캔버스를 화면 가운데에 보여주기 위한 레이아웃만 추가한다. */
+    padding: 32px 16px 64px;
+    background-color: #EAEAEA;
+  }
+
+  .viewport-note {
+    max-width: 1200px;
+    margin: 0 auto 16px;
+    font-size: 0.9rem;
+    color: var(--color-text);
+  }
+
+  /* 1200x630 고정 캔버스 — 표준 OG 이미지 비율 */
+  .og-canvas {
+    width: 1200px;
+    height: 630px;
+    margin: 0 auto;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    /* 실제 og:image는 사이트 CSS가 적용되지 않는 '이미지'이므로, 폰트 깨짐 방지를 위해
+       이 캔버스 내부에만 고정 px 단위를 쓴다(rem 대신). 본문 블로그 페이지(site.css)의
+       rem 기반 반응형 규칙과는 별개 — 이 캔버스는 고정 크기 이미지 시안이기 때문이다. */
+    padding: 64px 80px;
+    box-sizing: border-box;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px #DDDDDD;
+  }
+
+  .og-site-name {
+    font-size: 28px;
+    font-weight: bold;
+    color: var(--color-link);
+    /* 색상만으로 구분하지 않기 위해 밑줄 대신 좌측 바를 추가해 '브랜드 표시' 성격을
+       시각적으로 한 번 더 분리한다(style-guide.md 8번: 색상 외 추가 단서 권장). */
+    border-left: 6px solid var(--color-link);
+    padding-left: 16px;
+    line-height: 1.3;
+  }
+
+  .og-title {
+    font-size: 54px;
+    font-weight: bold;
+    color: var(--color-heading);
+    line-height: 1.35;
+    margin: 0;
+    /* 최대 3줄 정도로 떨어지도록 글자 수 기준 폭을 잡았다(아래 og-image-guide 참고) */
+  }
+
+  .og-subtitle {
+    font-size: 26px;
+    color: var(--color-text);
+    line-height: 1.55;
+    margin: 0;
+  }
+
+  .og-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 2px solid var(--color-link);
+    padding-top: 20px;
+  }
+
+  .og-footer-label {
+    font-size: 20px;
+    color: var(--color-warning-text);
+    background-color: var(--color-warning-bg);
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-weight: bold;
+  }
+
+  .og-footer-date {
+    font-size: 20px;
+    color: var(--color-text);
+  }
+</style>
+</head>
+<body>
+
+  <p class="viewport-note">
+    [디자인팀 참고용 안내 — 실제 og:image에는 포함되지 않음]
+    아래 회색 배경 바깥 테두리로 표시된 1200×630px 영역이 실제 og:image로 캡처될 캔버스다.
+    브라우저 창을 조절하지 말고 이 영역 자체의 비율로 확인할 것.
+  </p>
+
+  <div class="og-canvas">
+    <div class="og-site-name">최신경제</div>
+
+    <div>
+      <p class="og-title">
+        금리 인상이 우리 생활에 미치는 영향 5가지 (2026년 최신)
+      </p>
+      <p class="og-subtitle" style="margin-top: 24px;">
+        기준금리 인상이 대출이자, 물가, 부동산, 저축, 소비에 어떤 영향을 주는지 쉽게
+        정리했습니다. 경제 초보자도 이해할 수 있는 실생활 가이드.
+      </p>
+    </div>
+
+    <div class="og-footer">
+      <span class="og-footer-label">경제 · 금리</span>
+      <span class="og-footer-date">2026-09-13 작성</span>
+    </div>
+  </div>
+
+</body>
+</html>
