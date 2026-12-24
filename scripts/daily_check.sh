@@ -288,14 +288,25 @@
 #      파싱해 핵심 필드 값까지 확인한 적이 없던 공백을 메우기 위해 2026-11-28
 #      마스터 지시로 추가했다. 다른 test_*.sh와 달리 임시 디렉터리의 가짜
 #      글이 아니라 seo/jsonld/ 안의 실제 산출물을 그대로 검사 대상으로 한다.
+#  34) git 브랜치 상태 점검 - scripts/check_git_branch_state.sh를 실행해,
+#      HEAD가 detached 상태가 아닌지(git symbolic-ref -q HEAD 성공 여부)
+#      확인한다. 2026-12-22 하루치 작업 전체가 detached HEAD 상태에서
+#      커밋되어 main 브랜치에 연결되지 않은 채 원격에도 반영되지 않고
+#      하루 이상 방치된 사고(daily-logs/2026-12-23.md에 기록, 발견이
+#      늦었으면 영구 유실될 뻔함)의 재발을 막기 위해 2026-12-24 마스터
+#      지시로 추가했다. 현재 브랜치가 main이 아니거나 로컬 main이
+#      origin/main보다 뒤처져 있는 경우는 경고만 출력하고 통과시키며,
+#      detached HEAD인 경우만 실패(exit 1) 처리한다(근거는
+#      scripts/check_git_branch_state.sh 상단 주석 참고). 네트워크 작업인
+#      git fetch는 직접 실행하지 않고 이미 로컬에 있는 fetch 정보만 쓴다.
 #
 # 이 스크립트는 기존 세 스크립트(validate_posts.sh, generate_sitemap.sh,
 # generate_jsonld.sh)의 내용을 절대 수정하지 않고, 그대로 호출만 한다.
 # 4번째, 5번째, 6번째, 7번째, 8번째, 9번째, 10번째, 11번째, 12번째, 13번째,
 # 14번째, 15번째, 16번째, 17번째, 18번째, 19번째, 20번째, 21번째, 22번째, 23번째,
-# 24번째, 25번째, 26번째, 27번째, 28번째, 29번째, 30번째, 31번째, 32번째 검증
-# 단계는 daily_check.sh 자체에 추가된 로직이며, 기존 스물여섯 스크립트
-# (validate_posts.sh, generate_sitemap.sh, generate_jsonld.sh,
+# 24번째, 25번째, 26번째, 27번째, 28번째, 29번째, 30번째, 31번째, 32번째, 33번째,
+# 34번째 검증 단계는 daily_check.sh 자체에 추가된 로직이며, 기존 스물여섯
+# 스크립트(validate_posts.sh, generate_sitemap.sh, generate_jsonld.sh,
 # test_color_palette.sh, test_split_keywords.sh, test_sitemap_dash_title.sh,
 # test_duplicate_slug.sh, test_required_date_field.sh, test_img_alt_required.sh,
 # test_meta_length.sh, test_category_article_section.sh,
@@ -306,11 +317,12 @@
 # test_non_md_extension.sh, test_missing_frontmatter.sh, test_home_lastmod.sh,
 # test_author_person_organization.sh, test_date_modified_updated.sh,
 # test_keywords_comma_separated.sh, test_reflow_320px.sh)의 내용을 건드리지
-# 않는다. 33번째 검증 단계는 신규 작성한 scripts/test_jsonld_valid_schema.sh를
-# 그대로 호출만 한다.
+# 않는다. 33번째 검증 단계는 신규 작성한 scripts/test_jsonld_valid_schema.sh를,
+# 34번째 검증 단계는 신규 작성한 scripts/check_git_branch_state.sh를 그대로
+# 호출만 한다.
 #
 # 1단계(validate_posts.sh)가 실패하면 그 뒤의 글 내용 자체가 문제인 상태이므로
-# 2~33단계를 실행하지 않고 즉시 중단한다(exit 1). 1단계가 성공한 뒤에는, 그
+# 2~34단계를 실행하지 않고 즉시 중단한다(exit 1). 1단계가 성공한 뒤에는, 그
 # 이후 단계 중 하나가 실패(exit 1)해도 나머지 단계는 계속 진행한다. 다만
 # 하나라도 실패한 단계가 있으면 이 스크립트도 최종적으로 exit 1로 끝난다
 # (2026-12-12 마스터 지시로 1단계 실패 시 조기 중단 로직 추가).
@@ -350,6 +362,7 @@ DATE_MODIFIED_UPDATED_TEST_SCRIPT="${SCRIPT_DIR}/test_date_modified_updated.sh"
 KEYWORDS_COMMA_SEPARATED_TEST_SCRIPT="${SCRIPT_DIR}/test_keywords_comma_separated.sh"
 REFLOW_320PX_TEST_SCRIPT="${SCRIPT_DIR}/test_reflow_320px.sh"
 JSONLD_VALID_SCHEMA_TEST_SCRIPT="${SCRIPT_DIR}/test_jsonld_valid_schema.sh"
+GIT_BRANCH_STATE_CHECK_SCRIPT="${SCRIPT_DIR}/check_git_branch_state.sh"
 JSONLD_DIR="${REPO_ROOT}/seo/jsonld"
 SITEMAP_FILE="${REPO_ROOT}/seo/sitemap.xml"
 POSTS_DIR="${REPO_ROOT}/posts"
@@ -357,7 +370,7 @@ POSTS_DIR="${REPO_ROOT}/posts"
 overall_status=0
 
 echo "=========================================="
-echo "[1/33] 글 규칙 검증을 실행합니다: validate_posts.sh"
+echo "[1/34] 글 규칙 검증을 실행합니다: validate_posts.sh"
 echo "=========================================="
 bash "${VALIDATE_SCRIPT}"
 validate_status=$?
@@ -365,7 +378,7 @@ validate_status=$?
 if [ ${validate_status} -ne 0 ]; then
   echo ""
   echo "=========================================="
-  echo "전체 결과: 1단계(validate_posts.sh)가 실패해 이후 2~33단계를 실행하지 않고 즉시 중단합니다."
+  echo "전체 결과: 1단계(validate_posts.sh)가 실패해 이후 2~34단계를 실행하지 않고 즉시 중단합니다."
   echo "=========================================="
   echo "1) 글 규칙 검증 (validate_posts.sh) : $(if [ ${validate_status} -eq 0 ]; then echo 성공; else echo "실패 (exit ${validate_status})"; fi)"
   exit 1
@@ -373,21 +386,21 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[2/33] sitemap.xml / robots.txt 생성을 실행합니다: generate_sitemap.sh"
+echo "[2/34] sitemap.xml / robots.txt 생성을 실행합니다: generate_sitemap.sh"
 echo "=========================================="
 bash "${SITEMAP_SCRIPT}"
 sitemap_status=$?
 
 echo ""
 echo "=========================================="
-echo "[3/33] JSON-LD 생성을 실행합니다: generate_jsonld.sh"
+echo "[3/34] JSON-LD 생성을 실행합니다: generate_jsonld.sh"
 echo "=========================================="
 bash "${JSONLD_SCRIPT}"
 jsonld_status=$?
 
 echo ""
 echo "=========================================="
-echo "[4/33] JSON-LD 유효성 검증을 실행합니다: seo/jsonld/*.json"
+echo "[4/34] JSON-LD 유효성 검증을 실행합니다: seo/jsonld/*.json"
 echo "=========================================="
 jsonld_validate_status=0
 if [ ! -d "${JSONLD_DIR}" ]; then
@@ -419,7 +432,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[5/33] sitemap.xml 유효성 검증을 실행합니다: seo/sitemap.xml"
+echo "[5/34] sitemap.xml 유효성 검증을 실행합니다: seo/sitemap.xml"
 echo "=========================================="
 sitemap_validate_status=0
 if [ ! -f "${SITEMAP_FILE}" ]; then
@@ -441,7 +454,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[6/33] JSON-LD 필수 필드 검증을 실행합니다: seo/jsonld/*.json"
+echo "[6/34] JSON-LD 필수 필드 검증을 실행합니다: seo/jsonld/*.json"
 echo "=========================================="
 jsonld_required_fields_status=0
 if [ ! -d "${JSONLD_DIR}" ]; then
@@ -540,7 +553,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[7/33] 도메인 일관성 검증을 실행합니다: seo/sitemap.xml ↔ seo/jsonld/*.json ↔ seo/robots.txt"
+echo "[7/34] 도메인 일관성 검증을 실행합니다: seo/sitemap.xml ↔ seo/jsonld/*.json ↔ seo/robots.txt"
 echo "=========================================="
 domain_consistency_status=0
 ROBOTS_FILE="${REPO_ROOT}/seo/robots.txt"
@@ -661,7 +674,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[8/33] posts ↔ sitemap 글 목록 일치 검증을 실행합니다: posts/ ↔ seo/sitemap.xml"
+echo "[8/34] posts ↔ sitemap 글 목록 일치 검증을 실행합니다: posts/ ↔ seo/sitemap.xml"
 echo "=========================================="
 posts_sitemap_status=0
 if [ ! -d "${POSTS_DIR}" ]; then
@@ -751,7 +764,7 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[9/33] robots.txt 기본 구조 검증을 실행합니다: seo/robots.txt"
+echo "[9/34] robots.txt 기본 구조 검증을 실행합니다: seo/robots.txt"
 echo "=========================================="
 robots_validate_status=0
 if [ ! -f "${ROBOTS_FILE}" ]; then
@@ -794,173 +807,180 @@ fi
 
 echo ""
 echo "=========================================="
-echo "[10/33] 색상 팔레트 일치 회귀 테스트를 실행합니다: test_color_palette.sh"
+echo "[10/34] 색상 팔레트 일치 회귀 테스트를 실행합니다: test_color_palette.sh"
 echo "=========================================="
 bash "${COLOR_PALETTE_TEST_SCRIPT}"
 color_palette_status=$?
 
 echo ""
 echo "=========================================="
-echo "[11/33] split_keywords_items() 함수 동일성 회귀 테스트를 실행합니다: test_split_keywords.sh"
+echo "[11/34] split_keywords_items() 함수 동일성 회귀 테스트를 실행합니다: test_split_keywords.sh"
 echo "=========================================="
 bash "${SPLIT_KEYWORDS_TEST_SCRIPT}"
 split_keywords_status=$?
 
 echo ""
 echo "=========================================="
-echo "[12/33] sitemap '--' 제목 주석 생략 회귀 테스트를 실행합니다: test_sitemap_dash_title.sh"
+echo "[12/34] sitemap '--' 제목 주석 생략 회귀 테스트를 실행합니다: test_sitemap_dash_title.sh"
 echo "=========================================="
 bash "${SITEMAP_DASH_TITLE_TEST_SCRIPT}"
 sitemap_dash_title_status=$?
 
 echo ""
 echo "=========================================="
-echo "[13/33] 슬러그 중복 검출 회귀 테스트를 실행합니다: test_duplicate_slug.sh"
+echo "[13/34] 슬러그 중복 검출 회귀 테스트를 실행합니다: test_duplicate_slug.sh"
 echo "=========================================="
 bash "${DUPLICATE_SLUG_TEST_SCRIPT}"
 duplicate_slug_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[14/33] date 필드 필수 검출 회귀 테스트를 실행합니다: test_required_date_field.sh"
+echo "[14/34] date 필드 필수 검출 회귀 테스트를 실행합니다: test_required_date_field.sh"
 echo "=========================================="
 bash "${REQUIRED_DATE_FIELD_TEST_SCRIPT}"
 required_date_field_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[15/33] img alt 속성 필수 검출 회귀 테스트를 실행합니다: test_img_alt_required.sh"
+echo "[15/34] img alt 속성 필수 검출 회귀 테스트를 실행합니다: test_img_alt_required.sh"
 echo "=========================================="
 bash "${IMG_ALT_REQUIRED_TEST_SCRIPT}"
 img_alt_required_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[16/33] title/meta_description 길이 검사 회귀 테스트를 실행합니다: test_meta_length.sh"
+echo "[16/34] title/meta_description 길이 검사 회귀 테스트를 실행합니다: test_meta_length.sh"
 echo "=========================================="
 bash "${META_LENGTH_TEST_SCRIPT}"
 meta_length_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[17/33] category → articleSection 매핑 회귀 테스트를 실행합니다: test_category_article_section.sh"
+echo "[17/34] category → articleSection 매핑 회귀 테스트를 실행합니다: test_category_article_section.sh"
 echo "=========================================="
 bash "${CATEGORY_ARTICLE_SECTION_TEST_SCRIPT}"
 category_article_section_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[18/33] category 빈 값/공백 검출 회귀 테스트를 실행합니다: test_category_empty_field.sh"
+echo "[18/34] category 빈 값/공백 검출 회귀 테스트를 실행합니다: test_category_empty_field.sh"
 echo "=========================================="
 bash "${CATEGORY_EMPTY_FIELD_TEST_SCRIPT}"
 category_empty_field_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[19/33] 면책 문구 필수 검출 회귀 테스트를 실행합니다: test_disclaimer_required.sh"
+echo "[19/34] 면책 문구 필수 검출 회귀 테스트를 실행합니다: test_disclaimer_required.sh"
 echo "=========================================="
 bash "${DISCLAIMER_REQUIRED_TEST_SCRIPT}"
 disclaimer_required_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[20/33] date 필드/파일명 날짜 불일치 검출 회귀 테스트를 실행합니다: test_date_filename_mismatch.sh"
+echo "[20/34] date 필드/파일명 날짜 불일치 검출 회귀 테스트를 실행합니다: test_date_filename_mismatch.sh"
 echo "=========================================="
 bash "${DATE_FILENAME_MISMATCH_TEST_SCRIPT}"
 date_filename_mismatch_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[21/33] title/meta_description 빈 값(따옴표 안 공백) 검출 회귀 테스트를 실행합니다: test_title_meta_empty_quoted.sh"
+echo "[21/34] title/meta_description 빈 값(따옴표 안 공백) 검출 회귀 테스트를 실행합니다: test_title_meta_empty_quoted.sh"
 echo "=========================================="
 bash "${TITLE_META_EMPTY_QUOTED_TEST_SCRIPT}"
 title_meta_empty_quoted_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[22/33] title/meta_description/keywords 필드 누락 검출 회귀 테스트를 실행합니다: test_required_title_meta_keywords_field.sh"
+echo "[22/34] title/meta_description/keywords 필드 누락 검출 회귀 테스트를 실행합니다: test_required_title_meta_keywords_field.sh"
 echo "=========================================="
 bash "${REQUIRED_TITLE_META_KEYWORDS_FIELD_TEST_SCRIPT}"
 required_title_meta_keywords_field_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[23/33] keywords 빈 배열 검출 회귀 테스트를 실행합니다: test_keywords_empty_array.sh"
+echo "[23/34] keywords 빈 배열 검출 회귀 테스트를 실행합니다: test_keywords_empty_array.sh"
 echo "=========================================="
 bash "${KEYWORDS_EMPTY_ARRAY_TEST_SCRIPT}"
 keywords_empty_array_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[24/33] keywords 배열 항목 따옴표 검출 회귀 테스트를 실행합니다: test_keywords_unquoted_items.sh"
+echo "[24/34] keywords 배열 항목 따옴표 검출 회귀 테스트를 실행합니다: test_keywords_unquoted_items.sh"
 echo "=========================================="
 bash "${KEYWORDS_UNQUOTED_ITEMS_TEST_SCRIPT}"
 keywords_unquoted_items_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[25/33] 파일명 형식 검출 회귀 테스트를 실행합니다: test_filename_format.sh"
+echo "[25/34] 파일명 형식 검출 회귀 테스트를 실행합니다: test_filename_format.sh"
 echo "=========================================="
 bash "${FILENAME_FORMAT_TEST_SCRIPT}"
 filename_format_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[26/33] posts/ 안 비-.md 파일 검출 회귀 테스트를 실행합니다: test_non_md_extension.sh"
+echo "[26/34] posts/ 안 비-.md 파일 검출 회귀 테스트를 실행합니다: test_non_md_extension.sh"
 echo "=========================================="
 bash "${NON_MD_EXTENSION_TEST_SCRIPT}"
 non_md_extension_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[27/33] frontmatter 자체가 없는 글 검출 회귀 테스트를 실행합니다: test_missing_frontmatter.sh"
+echo "[27/34] frontmatter 자체가 없는 글 검출 회귀 테스트를 실행합니다: test_missing_frontmatter.sh"
 echo "=========================================="
 bash "${MISSING_FRONTMATTER_TEST_SCRIPT}"
 missing_frontmatter_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[28/33] 홈 <lastmod>(HOME_LASTMOD) 계산 로직 회귀 테스트를 실행합니다: test_home_lastmod.sh"
+echo "[28/34] 홈 <lastmod>(HOME_LASTMOD) 계산 로직 회귀 테스트를 실행합니다: test_home_lastmod.sh"
 echo "=========================================="
 bash "${HOME_LASTMOD_TEST_SCRIPT}"
 home_lastmod_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[29/33] author Person/Organization 분기 회귀 테스트를 실행합니다: test_author_person_organization.sh"
+echo "[29/34] author Person/Organization 분기 회귀 테스트를 실행합니다: test_author_person_organization.sh"
 echo "=========================================="
 bash "${AUTHOR_PERSON_ORGANIZATION_TEST_SCRIPT}"
 author_person_organization_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[30/33] dateModified/updated 필드 분기 회귀 테스트를 실행합니다: test_date_modified_updated.sh"
+echo "[30/34] dateModified/updated 필드 분기 회귀 테스트를 실행합니다: test_date_modified_updated.sh"
 echo "=========================================="
 bash "${DATE_MODIFIED_UPDATED_TEST_SCRIPT}"
 date_modified_updated_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[31/33] keywords 콤마-문자열 분기 회귀 테스트를 실행합니다: test_keywords_comma_separated.sh"
+echo "[31/34] keywords 콤마-문자열 분기 회귀 테스트를 실행합니다: test_keywords_comma_separated.sh"
 echo "=========================================="
 bash "${KEYWORDS_COMMA_SEPARATED_TEST_SCRIPT}"
 keywords_comma_separated_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[32/33] 320px 리플로우(WCAG 1.4.10) 회귀 테스트를 실행합니다: test_reflow_320px.sh"
+echo "[32/34] 320px 리플로우(WCAG 1.4.10) 회귀 테스트를 실행합니다: test_reflow_320px.sh"
 echo "=========================================="
 bash "${REFLOW_320PX_TEST_SCRIPT}"
 reflow_320px_test_status=$?
 
 echo ""
 echo "=========================================="
-echo "[33/33] JSON-LD 핵심 필드 값 검증(실제 산출물)을 실행합니다: test_jsonld_valid_schema.sh"
+echo "[33/34] JSON-LD 핵심 필드 값 검증(실제 산출물)을 실행합니다: test_jsonld_valid_schema.sh"
 echo "=========================================="
 bash "${JSONLD_VALID_SCHEMA_TEST_SCRIPT}"
 jsonld_valid_schema_test_status=$?
 
-if [ ${validate_status} -ne 0 ] || [ ${sitemap_status} -ne 0 ] || [ ${jsonld_status} -ne 0 ] || [ ${jsonld_validate_status} -ne 0 ] || [ ${sitemap_validate_status} -ne 0 ] || [ ${jsonld_required_fields_status} -ne 0 ] || [ ${domain_consistency_status} -ne 0 ] || [ ${posts_sitemap_status} -ne 0 ] || [ ${robots_validate_status} -ne 0 ] || [ ${color_palette_status} -ne 0 ] || [ ${split_keywords_status} -ne 0 ] || [ ${sitemap_dash_title_status} -ne 0 ] || [ ${duplicate_slug_test_status} -ne 0 ] || [ ${required_date_field_test_status} -ne 0 ] || [ ${img_alt_required_test_status} -ne 0 ] || [ ${meta_length_test_status} -ne 0 ] || [ ${category_article_section_test_status} -ne 0 ] || [ ${category_empty_field_test_status} -ne 0 ] || [ ${disclaimer_required_test_status} -ne 0 ] || [ ${date_filename_mismatch_test_status} -ne 0 ] || [ ${title_meta_empty_quoted_test_status} -ne 0 ] || [ ${required_title_meta_keywords_field_test_status} -ne 0 ] || [ ${keywords_empty_array_test_status} -ne 0 ] || [ ${keywords_unquoted_items_test_status} -ne 0 ] || [ ${filename_format_test_status} -ne 0 ] || [ ${non_md_extension_test_status} -ne 0 ] || [ ${missing_frontmatter_test_status} -ne 0 ] || [ ${home_lastmod_test_status} -ne 0 ] || [ ${author_person_organization_test_status} -ne 0 ] || [ ${date_modified_updated_test_status} -ne 0 ] || [ ${keywords_comma_separated_test_status} -ne 0 ] || [ ${reflow_320px_test_status} -ne 0 ] || [ ${jsonld_valid_schema_test_status} -ne 0 ]; then
+echo ""
+echo "=========================================="
+echo "[34/34] git 브랜치 상태 점검을 실행합니다: check_git_branch_state.sh"
+echo "=========================================="
+bash "${GIT_BRANCH_STATE_CHECK_SCRIPT}"
+git_branch_state_status=$?
+
+if [ ${validate_status} -ne 0 ] || [ ${sitemap_status} -ne 0 ] || [ ${jsonld_status} -ne 0 ] || [ ${jsonld_validate_status} -ne 0 ] || [ ${sitemap_validate_status} -ne 0 ] || [ ${jsonld_required_fields_status} -ne 0 ] || [ ${domain_consistency_status} -ne 0 ] || [ ${posts_sitemap_status} -ne 0 ] || [ ${robots_validate_status} -ne 0 ] || [ ${color_palette_status} -ne 0 ] || [ ${split_keywords_status} -ne 0 ] || [ ${sitemap_dash_title_status} -ne 0 ] || [ ${duplicate_slug_test_status} -ne 0 ] || [ ${required_date_field_test_status} -ne 0 ] || [ ${img_alt_required_test_status} -ne 0 ] || [ ${meta_length_test_status} -ne 0 ] || [ ${category_article_section_test_status} -ne 0 ] || [ ${category_empty_field_test_status} -ne 0 ] || [ ${disclaimer_required_test_status} -ne 0 ] || [ ${date_filename_mismatch_test_status} -ne 0 ] || [ ${title_meta_empty_quoted_test_status} -ne 0 ] || [ ${required_title_meta_keywords_field_test_status} -ne 0 ] || [ ${keywords_empty_array_test_status} -ne 0 ] || [ ${keywords_unquoted_items_test_status} -ne 0 ] || [ ${filename_format_test_status} -ne 0 ] || [ ${non_md_extension_test_status} -ne 0 ] || [ ${missing_frontmatter_test_status} -ne 0 ] || [ ${home_lastmod_test_status} -ne 0 ] || [ ${author_person_organization_test_status} -ne 0 ] || [ ${date_modified_updated_test_status} -ne 0 ] || [ ${keywords_comma_separated_test_status} -ne 0 ] || [ ${reflow_320px_test_status} -ne 0 ] || [ ${jsonld_valid_schema_test_status} -ne 0 ] || [ ${git_branch_state_status} -ne 0 ]; then
   overall_status=1
 fi
 
@@ -1009,6 +1029,7 @@ echo "30) dateModified/updated 필드 분기 회귀 테스트 (test_date_modifie
 echo "31) keywords 콤마-문자열 분기 회귀 테스트 (test_keywords_comma_separated.sh) : $(status_label ${keywords_comma_separated_test_status})"
 echo "32) 320px 리플로우(WCAG 1.4.10) 회귀 테스트 (test_reflow_320px.sh) : $(status_label ${reflow_320px_test_status})"
 echo "33) JSON-LD 핵심 필드 값 검증(실제 산출물) (test_jsonld_valid_schema.sh) : $(status_label ${jsonld_valid_schema_test_status})"
+echo "34) git 브랜치 상태 점검 (check_git_branch_state.sh) : $(status_label ${git_branch_state_status})"
 echo "------------------------------------------"
 if [ ${overall_status} -eq 0 ]; then
   echo "전체 결과: 모든 점검을 통과했습니다."
